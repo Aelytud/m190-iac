@@ -7,7 +7,6 @@ terraform {
 
 locals {
   template_id = 100
-  ssh_key     = "ssh-ed25519 AAAA... elia"
 }
 
 variable "pve_api_token" {
@@ -57,10 +56,6 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
   initialization {
     datastore_id = "ha-ceph-rbd"
-    user_account {
-      username = "admin"
-      keys     = [local.ssh_key]
-    }
     ip_config {
       ipv4 { address = "dhcp" }
     }
