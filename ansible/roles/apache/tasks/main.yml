@@ -1,9 +1,9 @@
-- name: Install nginx
+- name: Install apache2
   ansible.builtin.apt:
-    name: nginx
+    name: apache2
 
-- name: Start nginx
+- name: Start apache2
   ansible.builtin.service:
-    name: nginx
+    name: apache2
     state: started
     enabled: true

@@ -6,7 +6,7 @@ terraform {
 }
 
 locals {
-  template_id = 9000
+  template_id = 100
   ssh_key     = "ssh-ed25519 AAAA... elia"
 }
 
@@ -21,7 +21,7 @@ variable "vms" {
     node   = string
     cores  = optional(number, 2)
     memory = optional(number, 2048)
-    disk   = optional(number, 32)
+    disk   = optional(number, 32) # template disk is 32 GB, only grows
   }))
 }
 
@@ -49,6 +49,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
     cores = each.value.cores
     type  = "x86-64-v2-AES"
   }
+  network_device { bridge = "vmbr0" } # PVE generates a random MAC
   disk {
     datastore_id = "ha-ceph-rbd"
     interface    = "scsi0"
