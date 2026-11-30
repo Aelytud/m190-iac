@@ -1,2 +1,3 @@
 nodes:
   debian-apache-01: [apache]
+  debian-nginx-01: [nginx]
