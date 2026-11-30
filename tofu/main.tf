@@ -7,6 +7,8 @@ terraform {
 
 locals {
   template_id = 100
+  gateway     = "172.29.0.1"
+  dns         = ["172.29.1.10"]
 }
 
 variable "pve_api_token" {
@@ -21,6 +23,7 @@ variable "vms" {
     cores  = optional(number, 2)
     memory = optional(number, 2048)
     disk   = optional(number, 32) # template disk is 32 GB, only grows
+    ip     = string                   # static, /16 is added below
   }))
 }
 
@@ -56,8 +59,15 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
   initialization {
     datastore_id = "ha-ceph-rbd"
+    dns {
+      domain  = "fish.local"
+      servers = local.dns
+    }
     ip_config {
-      ipv4 { address = "dhcp" }
+      ipv4 {
+        address = "${each.value.ip}/16"
+        gateway = local.gateway
+      }
     }
   }
   lifecycle { ignore_changes = [node_name] } # HA may migrate VMs
