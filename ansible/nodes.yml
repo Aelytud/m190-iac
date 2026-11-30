@@ -1,0 +1,4 @@
+nodes:
+  web-01: [web]
+  web-02: [web]
+  app-01: []
