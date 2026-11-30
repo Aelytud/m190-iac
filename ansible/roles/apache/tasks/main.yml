@@ -1,6 +1,8 @@
 - name: Install apache2
   ansible.builtin.apt:
     name: apache2
+    update_cache: true
+    cache_valid_time: 3600
 
 - name: Start apache2
   ansible.builtin.service:

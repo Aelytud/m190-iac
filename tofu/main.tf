@@ -58,8 +58,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
     size         = each.value.disk
   }
   initialization {
-    datastore_id        = "ha-ceph-rbd"
-    vendor_data_file_id = "local:snippets/vendor.yaml" # installs ansible-pull
+    datastore_id = "ha-ceph-rbd"
     dns {
       domain  = "fish.local"
       servers = local.dns

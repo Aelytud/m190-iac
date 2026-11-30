@@ -1,27 +1,9 @@
+# Base system (timezone, keyboard, SSH) is baked into template 100
 - name: Configure node from Git
   hosts: localhost
   connection: local
   vars_files: [nodes.yml]
   tasks:
-    - name: Install base packages
-      ansible.builtin.apt:
-        name: [vim, curl, keyboard-configuration, console-setup]
-        update_cache: true
-        cache_valid_time: 3600
-
-    - name: Set timezone
-      ansible.builtin.file:
-        src: /usr/share/zoneinfo/Europe/Zurich
-        dest: /etc/localtime
-        state: link
-        force: true
-
-    - name: Set keyboard layout
-      ansible.builtin.lineinfile:
-        path: /etc/default/keyboard
-        regexp: ^XKBLAYOUT=
-        line: XKBLAYOUT="ch"
-
     - name: Apply node roles
       ansible.builtin.include_role:
         name: "{{ item }}"
