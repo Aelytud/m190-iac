@@ -1,2 +1,2 @@
 nodes:
-  debian-iac-test: [apache]
+  debian-apache-01: [apache]
