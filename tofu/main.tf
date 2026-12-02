@@ -74,6 +74,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
     ignore_changes = [
       node_name,                        # HA may migrate VMs
       initialization[0].user_account,   # root + SSH keys come from the template
+      cpu[0].architecture,              # read from PVE, only root@pam may set it
     ]
   }
 }
