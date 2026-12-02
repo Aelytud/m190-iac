@@ -70,7 +70,12 @@ resource "proxmox_virtual_environment_vm" "vm" {
       }
     }
   }
-  lifecycle { ignore_changes = [node_name] } # HA may migrate VMs
+  lifecycle {
+    ignore_changes = [
+      node_name,                        # HA may migrate VMs
+      initialization[0].user_account,   # root + SSH keys come from the template
+    ]
+  }
 }
 
 resource "proxmox_virtual_environment_haresource" "vm" {
