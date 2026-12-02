@@ -56,6 +56,8 @@ resource "proxmox_virtual_environment_vm" "vm" {
     datastore_id = "ha-ceph-rbd"
     interface    = "scsi0"
     size         = each.value.disk
+    discard      = "on"
+    ssd          = true
   }
   initialization {
     datastore_id = "ha-ceph-rbd"
