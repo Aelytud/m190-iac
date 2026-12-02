@@ -2,9 +2,16 @@
 - name: Configure node from Git
   hosts: localhost
   connection: local
-  vars_files: [nodes.yml]
+  vars_files: [../vms.yml]
+  vars:
+    my_roles: "{{ (vms[ansible_hostname] | default({})).roles | default([]) }}"
   tasks:
     - name: Apply node roles
       ansible.builtin.include_role:
         name: "{{ item }}"
-      loop: "{{ nodes[ansible_hostname] | default([]) }}"
+      loop: "{{ my_roles }}"
+
+    - name: Deploy fleet page on web servers
+      ansible.builtin.include_role:
+        name: site
+      when: my_roles | intersect(['apache', 'nginx']) | length > 0

@@ -9,22 +9,12 @@ locals {
   template_id = 100
   gateway     = "172.29.0.1"
   dns         = ["172.29.1.10"]
+  vms         = yamldecode(file("${path.module}/../vms.yml")).vms
 }
 
 variable "pve_api_token" {
   type      = string
   sensitive = true
-}
-
-variable "vms" {
-  type = map(object({
-    id     = number
-    node   = string
-    cores  = optional(number, 2)
-    memory = optional(number, 2048)
-    disk   = optional(number, 32) # template disk is 32 GB, only grows
-    ip     = string                   # static, /16 is added below
-  }))
 }
 
 provider "proxmox" {
@@ -34,7 +24,7 @@ provider "proxmox" {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
-  for_each  = var.vms
+  for_each  = local.vms
   name      = each.key
   node_name = each.value.node
   vm_id     = each.value.id
@@ -46,16 +36,16 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 
   agent { enabled = true }
-  memory { dedicated = each.value.memory }
+  memory { dedicated = try(each.value.memory, 2048) }
   cpu {
-    cores = each.value.cores
+    cores = try(each.value.cores, 2)
     type  = "x86-64-v3"
   }
   network_device { bridge = "vmbr0" } # PVE generates a random MAC
   disk {
     datastore_id = "ha-ceph-rbd"
     interface    = "scsi0"
-    size         = each.value.disk
+    size         = try(each.value.disk, 32) # template disk is 32 GB, only grows
     discard      = "on"
     ssd          = true
   }
@@ -82,7 +72,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 }
 
 resource "proxmox_virtual_environment_haresource" "vm" {
-  for_each    = var.vms
+  for_each    = local.vms
   resource_id = "vm:${each.value.id}"
   state       = "started"
   depends_on  = [proxmox_virtual_environment_vm.vm]

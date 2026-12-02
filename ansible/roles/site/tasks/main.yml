@@ -1,0 +1,10 @@
+- name: Read deployed commit
+  ansible.builtin.command: git -C /var/lib/ansible-pull log -1 --format=%h|%cs|%s
+  register: site_commit
+  changed_when: false
+
+- name: Deploy fleet page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"

@@ -1,0 +1,5 @@
+# Single source of truth: OpenTofu creates these VMs, ansible-pull applies the roles
+vms:
+  debian-apache-01: { id: 201, node: pve-01, ip: 172.29.69.201, roles: [apache] }
+  debian-nginx-01:  { id: 202, node: pve-02, ip: 172.29.69.202, roles: [nginx] }
+  debian-nginx-02:  { id: 203, node: pve-03, ip: 172.29.69.203, roles: [nginx] }
